@@ -208,3 +208,11 @@ pub fn listSources(a: Allocator, io: std.Io, directory: Text) !Sources {
 test {
     _ = @import("tests.zig");
 }
+
+test "a failed read cannot be mistaken for end of input" {
+    var reader = Reader.failing;
+    var prefix = "// @vibe".*;
+    reader.buffer = &prefix;
+    reader.end = prefix.len;
+    try std.testing.expectError(error.ReadFailed, directive(&reader));
+}

@@ -137,3 +137,15 @@ test "all intermediate allocations are released on failure" {
     try tmp.dir.writeFile(t.io, .{ .sub_path = "a.vibe", .data = "" });
     try t.checkAllAllocationFailures(t.allocator, exercise, .{root});
 }
+
+test "a failed fallback stat releases both allocated paths" {
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    const a = t.allocator;
+    const root = try tmp.dir.realPathFileAlloc(t.io, ".", a);
+    defer a.free(root);
+    try tmp.dir.symLink(t.io, "loop.vibe", "loop.vibe", .{});
+    const request = try std.mem.concat(a, u8, &.{ root, "/loop.ts" });
+    defer a.free(request);
+    try t.expectError(error.SymLinkLoop, api.resolveSource(a, t.io, request));
+}
