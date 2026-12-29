@@ -1,0 +1,10 @@
+{
+  "name": "vibelang-source-reference",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "v013": "npm:vibelang@0.0.13",
+    "v015": "npm:vibelang@0.0.15",
+    "v016": "npm:vibelang@0.0.16"
+  }
+}

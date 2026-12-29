@@ -1,0 +1,13 @@
+.{
+    .name = .vibelang_source,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0x1e11d67648d9607f,
+    .dependencies = .{
+        .platform_shared = .{
+            .url = "https://github.com/smithersai/effect-platform-node-shared-zig/archive/ae9b5d347b260b6f5ac43ade596b216e03967ff7.tar.gz",
+            .hash = "effect_platform_node_shared-0.1.0-hJywpNj-AADjp4yW19OhyqOLhkljl-HbBR-FYbZslQ0K",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "examples", "tests", "README.md", "CHANGELOG.md", "LICENSE" },
+}
