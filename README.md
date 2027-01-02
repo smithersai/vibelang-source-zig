@@ -117,7 +117,31 @@ zig build run
 # card.vibex
 ```
 
-Leave the directory and remove only the scratch consumer you just created.
+After any upgrade checks, leave the directory and remove only the
+scratch consumer you created.
+
+## Upgrade and roll back
+
+Version 0.1.1 uses [file service 0.2.0](https://github.com/smithersai/effect-platform-node-shared-zig/commit/f6e8a9c724c32e70b6654a293ac832e4f779a580).
+No call sites or file formats change.
+Directive checks read the current prefix on each call. An edit can change
+the result even when file size and modification time are identical.
+
+When upgrading from [0.1.0](https://github.com/smithersai/vibelang-source-zig/commit/eb957d9274647479b756ba92edde3c897c571664),
+save the consumer manifest. From `source_consumer` with a clean,
+disposable library checkout at the old revision, record its commit.
+
+```sh
+lib=../vibelang-source-zig
+old=$(git -C "$lib" rev-parse HEAD)
+git -C "$lib" fetch origin main
+git -C "$lib" switch --detach origin/main
+```
+
+Replay the three lookups with the same consumer. To roll back a path
+dependency, run `git -C "$lib" switch --detach "$old"` and repeat the
+lookups. An archive consumer instead updates the URL and Zig hash
+together and restores the saved manifest to roll back.
 
 ## Check against the published packages
 

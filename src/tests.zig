@@ -149,3 +149,38 @@ test "a failed fallback stat releases both allocated paths" {
     defer a.free(request);
     try t.expectError(error.SymLinkLoop, api.resolveSource(a, t.io, request));
 }
+
+test "a same-size edit with the same modification time changes the directive" {
+    const Host = struct {
+        threadlocal var calls: usize = 0;
+
+        fn stat(ctx: ?*anyopaque, dir: std.Io.Dir, name: []const u8, options: std.Io.Dir.StatFileOptions) std.Io.Dir.StatFileError!std.Io.File.Stat {
+            var entry = try t.io.vtable.dirStatFile(ctx, dir, name, options);
+            calls += 1;
+            entry.mtime = .{ .nanoseconds = 1_735_116_390_032_999_999 };
+            return entry;
+        }
+    };
+    var table = t.io.vtable.*;
+    table.dirStatFile = Host.stat;
+    const io = std.Io{ .userdata = t.io.userdata, .vtable = &table };
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    const a = t.allocator;
+    const root = try tmp.dir.realPathFileAlloc(t.io, ".", a);
+    defer a.free(root);
+    const file = try std.mem.concat(a, u8, &.{ root, "/card.ts" });
+    defer a.free(file);
+
+    const enabled = "// @vibe\n";
+    const disabled = "// plain\n";
+    try t.expectEqual(enabled.len, disabled.len);
+    for ([_]bool{ true, false, true }) |expected| {
+        try tmp.dir.writeFile(t.io, .{ .sub_path = "card.ts", .data = if (expected) enabled else disabled });
+        const before = Host.calls;
+        try t.expectEqual(expected, try api.fileHasVibeDirective(io, file));
+        try t.expectEqual(before + 1, Host.calls);
+        try t.expectEqual(expected, try api.isVibeLangFile(io, file));
+        try t.expectEqual(before + 2, Host.calls);
+    }
+}
