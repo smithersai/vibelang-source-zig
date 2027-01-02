@@ -122,8 +122,13 @@ scratch consumer you created.
 
 ## Upgrade and roll back
 
-Version 0.1.1 uses [file service 0.2.0](https://github.com/smithersai/effect-platform-node-shared-zig/commit/f6e8a9c724c32e70b6654a293ac832e4f779a580).
-No call sites or file formats change.
+The current revision uses [file service 0.2.0](https://github.com/smithersai/effect-platform-node-shared-zig/commit/8a8b074619b46d2934859a6a2cbd7bdec0b7536d).
+Source lookup and directory listing use the file service’s POSIX resolver.
+Path handling stays the same as in 0.1.1.
+For example, `./unused/../index.ts/` and `index.ts` select the same source.
+The intermediate directory need not exist. An absolute input does not
+require reading the working directory. Existing call sites and file
+formats still work.
 Directive checks read the current prefix on each call. An edit can change
 the result even when file size and modification time are identical.
 

@@ -5,8 +5,8 @@
     .fingerprint = 0x1e11d67648d9607f,
     .dependencies = .{
         .platform_shared = .{
-            .url = "https://github.com/smithersai/effect-platform-node-shared-zig/archive/f6e8a9c724c32e70b6654a293ac832e4f779a580.tar.gz",
-            .hash = "effect_platform_node_shared-0.2.0-hJywpP8wAQDfB99-ArQKHbsGdutS7Q51JyLbc4OnJFv2",
+            .url = "https://github.com/smithersai/effect-platform-node-shared-zig/archive/8a8b074619b46d2934859a6a2cbd7bdec0b7536d.tar.gz",
+            .hash = "effect_platform_node_shared-0.2.0-hJywpEE4AQCdVU0o0de7MFzW_xBPK4RNdUczT6XQdYhJ",
         },
     },
     .paths = .{ "build.zig", "build.zig.zon", "src", "examples", "tests", "README.md", "CHANGELOG.md", "LICENSE" },

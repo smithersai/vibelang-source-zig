@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Replace the local path join and trailing slash handling with the file
+  service’s POSIX resolver. Source requests and directory listings keep
+  the same path rules as 0.1.1.
+
 ## 0.1.1
 
 - Update the shared file service to 0.2.0.

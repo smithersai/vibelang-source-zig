@@ -38,6 +38,17 @@ test "rename and enumerate a trusted source directory" {
     const exact = (try api.resolveSource(a, t.io, request)).?;
     defer a.free(exact);
     try t.expectEqualStrings(request, exact);
+
+    // Exercise both cwd branches against the same real file.
+    const cwd = try std.process.currentPathAlloc(t.io, a);
+    defer a.free(cwd);
+    const relative = try @import("platform_shared").node_path.relativePosixAlloc(a, cwd, cwd, root);
+    defer a.free(relative);
+    const input = try std.mem.concat(a, u8, &.{ relative, "/unused/../index.ts/" });
+    defer a.free(input);
+    const normalized = (try api.resolveSource(a, t.io, input)).?;
+    defer a.free(normalized);
+    try t.expectEqualStrings(exact, normalized);
 }
 
 test "listing follows links, orders UTF-16 names and excludes nested files" {

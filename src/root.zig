@@ -111,16 +111,12 @@ pub fn isVibeLangFile(io: std.Io, file: Text) !bool {
 /// Resolve against the process cwd, normalizing before following links.
 fn absolute(a: Allocator, io: std.Io, name: Text) ![]u8 {
     if (invalid(name)) return error.InvalidPath;
-    const cwd = if (path.isAbsolute(name)) null else try std.process.currentPathAlloc(io, a);
-    defer if (cwd) |dir| a.free(dir);
-    const root = if (cwd) |dir| dir else "";
-    const result = try path.joinAlloc(a, &.{ root, name });
-    // Node resolve drops a trailing slash. Its join operation preserves it.
-    if (result.len > 1 and ends(result, "/")) {
-        errdefer a.free(result);
-        return a.realloc(result, result.len - 1);
-    }
-    return result;
+    // An absolute name resets the POSIX base. Avoid reading the process
+    // working directory in that case, even if it no longer exists.
+    if (path.isAbsolute(name)) return shared.node_path.resolvePosixAlloc(a, "/", &.{name});
+    const cwd = try std.process.currentPathAlloc(io, a);
+    defer a.free(cwd);
+    return shared.node_path.resolvePosixAlloc(a, cwd, &.{name});
 }
 
 /// Return an owned absolute path or null. Existing non-files shadow siblings.
